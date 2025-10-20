@@ -17,17 +17,16 @@
 
 - name: install | Download rustic
   ansible.builtin.get_url:
-    url: >-
-      https://github.com/rustic-rs/rustic/releases/download/v{{ rustic_install_version }}/
-      rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz
-    dest: "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz"
+    url: https://github.com/rustic-rs/rustic/releases/download/v{{ rustic_install_version }}/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-musl.tar.gz
+    dest: "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-musl.tar.gz"
 
-- name: install | Extract rustic
+- name: install | Extract rustic binary
   ansible.builtin.unarchive:
     remote_src: true
-    src: "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz"
+    src: "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-musl.tar.gz"
     dest: "/tmp"
-    creates: "/tmp/rustic"
+    include:
+      - rustic
 
 - name: install | Install rustic binary
   ansible.builtin.copy:
@@ -41,5 +40,5 @@
     path: "{{ item }}"
     state: absent
   loop:
-    - "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz"
+    - "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-musl.tar.gz"
     - "/tmp/rustic"

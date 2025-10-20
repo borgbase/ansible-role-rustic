@@ -1,6 +1,6 @@
 # Ansible role for Rustic
 
-This role will setup [Rustic](https://rustic.cli.rs/) backups on a Linux machine using a systemd service and timer.
+This role will setup [Rustic](https://rustic.cli.rs/) backups on a Linux machine using a systemd service and timer. It focuses on simplicity and avoids adding another layer of complexity by using rustic's built-in configuration file support.
 
 Rustic is a fast, encrypted, deduplicated backup tool written in Rust. It's compatible with restic repositories but offers better performance.
 
@@ -61,13 +61,12 @@ journalctl -xefu rustic-backup
           repository = "/backup/repo"
           password = "mysuperduperpassword"
 
-          [snapshot]
-          sources = ["/home", "/etc", "/var/log"]
-
           [forget]
           keep-daily = 7
-          keep-weekly = 4
-          keep-monthly = 12
+
+          [[backup.snapshots]]
+          name = "default"
+          sources = ["/home", "/etc", "/var/log"]
 ```
 
 ### Example with S3 backend
@@ -91,16 +90,12 @@ journalctl -xefu rustic-backup
           access_key_id = "XXXXX"
           secret_access_key = "XXXXX"
 
-          [snapshot]
-          sources = ["/home", "/var/www", "/etc"]
-          exclude-patterns = ["*.tmp", "*/cache/*", "*.log"]
-
           [forget]
           keep-daily = 7
-          keep-weekly = 4
-          keep-monthly = 6
-          keep-yearly = 2
           prune = true
+
+          [[backup.snapshots]]
+          sources = ["/home", "/var/www", "/etc"]
 ```
 
 ### Example with database dumps using hooks
@@ -118,15 +113,6 @@ This example shows how to use [rustic hooks](https://rustic.cli.rs/docs/commands
           repository = "/backup/repo"
           password = "mysuperduperpassword"
 
-          [snapshot]
-          sources = ["/var/backups/dumps", "/etc"]
-
-          [forget]
-          keep-daily = 7
-          keep-weekly = 4
-          keep-monthly = 12
-          prune = true
-
           [backup.hooks]
           run-before = [
             "mkdir -p /var/backups/dumps",
@@ -135,6 +121,10 @@ This example shows how to use [rustic hooks](https://rustic.cli.rs/docs/commands
           run-finally = [
             "rm -f /var/backups/dumps/mydb.dump"
           ]
+
+          [[backup.snapshots]]
+          name = "default"
+          sources = ["/var/backups/dumps", "/etc"]
 ```
 
 For MySQL/MariaDB, you can use similar hooks:
