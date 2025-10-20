@@ -1,0 +1,15 @@
+[Unit]
+Description=Rustic backup
+
+[Service]
+Type=oneshot
+User=root
+
+# Security hardening
+ProtectSystem=strict
+ProtectHome=read-only
+PrivateTmp=true
+NoNewPrivileges=true
+PrivateDevices=true
+
+ExecStart={{ rustic_path }} backup

@@ -1,0 +1,8 @@
+[Unit]
+Description=Rustic backup timer
+
+[Timer]
+OnCalendar={{ rustic_timer_on_calendar }}
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,7 @@
+---
+rustic_version: "latest"
+rustic_path: /usr/local/bin/rustic
+rustic_config_dir: /etc/rustic
+rustic_config_content: ""
+
+rustic_timer_on_calendar: "*-*-* 03:42:00"

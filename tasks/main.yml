@@ -1,0 +1,59 @@
+---
+- name: Check if rustic is installed
+  ansible.builtin.stat:
+    path: "{{ rustic_path }}"
+  register: rustic_binary
+
+- name: Install rustic
+  include_tasks: install.yml
+  when: not rustic_binary.stat.exists
+
+- name: Create rustic config directory
+  ansible.builtin.file:
+    path: "{{ rustic_config_dir }}"
+    state: directory
+    owner: root
+    group: root
+    mode: "0700"
+
+- name: Create rustic config file
+  ansible.builtin.template:
+    src: rustic.toml.j2
+    dest: "{{ rustic_config_dir }}/rustic.toml"
+    owner: root
+    group: root
+    mode: "0600"
+
+- name: Check if rustic repository is initialized
+  ansible.builtin.command: "{{ rustic_path }} snapshots"
+  register: rustic_repo_check
+  ignore_errors: true
+  changed_when: false
+
+- name: Initialize rustic repository
+  ansible.builtin.command: "{{ rustic_path }} init"
+  when: rustic_repo_check.rc != 0
+
+- name: Set compression level
+  ansible.builtin.command: "{{ rustic_path }} config --set-compression 7"
+  when: rustic_repo_check.rc != 0
+
+- name: Add systemd service for rustic
+  ansible.builtin.template:
+    src: rustic-backup.service.j2
+    dest: /etc/systemd/system/rustic-backup.service
+    mode: "0644"
+  notify: systemd reload
+
+- name: Add systemd timer for rustic
+  ansible.builtin.template:
+    src: rustic-backup.timer.j2
+    dest: /etc/systemd/system/rustic-backup.timer
+    mode: "0644"
+  notify: systemd reload
+
+- name: Enable and start rustic timer
+  ansible.builtin.systemd:
+    name: rustic-backup.timer
+    enabled: true
+    state: started

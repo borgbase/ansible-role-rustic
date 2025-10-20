@@ -1,0 +1,45 @@
+---
+- name: install | Get latest rustic version from GitHub
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/rustic-rs/rustic/releases/latest
+    return_content: true
+  register: rustic_latest_release
+  when: rustic_version == "latest"
+
+- name: install | Set rustic install version
+  ansible.builtin.set_fact:
+    rustic_install_version: >-
+      {{
+        rustic_latest_release.json.tag_name | regex_replace('^v', '')
+        if rustic_version == 'latest'
+        else rustic_version
+      }}
+
+- name: install | Download rustic
+  ansible.builtin.get_url:
+    url: >-
+      https://github.com/rustic-rs/rustic/releases/download/v{{ rustic_install_version }}/
+      rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz
+    dest: "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz"
+
+- name: install | Extract rustic
+  ansible.builtin.unarchive:
+    remote_src: true
+    src: "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz"
+    dest: "/tmp"
+    creates: "/tmp/rustic"
+
+- name: install | Install rustic binary
+  ansible.builtin.copy:
+    remote_src: true
+    src: "/tmp/rustic"
+    dest: "{{ rustic_path }}"
+    mode: "0755"
+
+- name: install | Remove downloaded files
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: absent
+  loop:
+    - "/tmp/rustic-v{{ rustic_install_version }}-x86_64-unknown-linux-gnu.tar.gz"
+    - "/tmp/rustic"
