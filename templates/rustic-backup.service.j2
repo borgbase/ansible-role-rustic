@@ -12,5 +12,9 @@ PrivateTmp=true
 NoNewPrivileges=true
 PrivateDevices=true
 
+# Give Rustic a writable cache directory
+CacheDirectory=rustic
+Environment=RUSTIC_CACHE_DIR=/var/cache/rustic
+
 ExecStart={{ rustic_path }} backup
 ExecStartPost={{ rustic_path }} forget
